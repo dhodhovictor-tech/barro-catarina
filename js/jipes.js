@@ -131,7 +131,7 @@ export const JIPES = [
     vao: { c: 78, max: 86, kg: 300, larg: 70, cambio: 115 }, semRel: 33, pneuMax: 35, capota: 'te3', tetos: ['te0', 'te3'], direto: { motor: ['4m41'] },
   },
   {
-    id: 'frontier40', nome: 'Frontier Attack', base: 'Nissan Frontier SV Attack 2.5 cabine dupla 4x4 automática, 2014', tipo: 'longo', carroceria: 'frontier40', aro: 16, roda: { furos: 6, liga: 6, des: 'frontier40', calota: 1, cubo: '#2c2e2f' }, corRoda: '#83898c', cor: '#e0b52c', molas: 'mista', preco: 68000, ifs: 1,
+    id: 'frontier40', nome: 'Frontier Attack', base: 'Nissan Frontier SV Attack 2.5 cabine dupla 4x4 automática, 2014', tipo: 'longo', carroceria: 'frontier40', aro: 16, roda: { furos: 6, liga: 6, des: 'frontier40', calota: 1, cubo: '#2c2e2f' }, corRoda: '#6a6f72', cor: '#e0b52c', molas: 'mista', preco: 68000, ifs: 1,
     desc: 'Chassi todo fechado, 190 cavalos e reduzida curta. A quadradona aguenta pancada; o calcanhar é o diferencial da frente, de alumínio e pequeno.',
     massa: 2005, entre: 3.2, bitola: 1.57, larg: 1.85, comp: 5.23, livre: 0.465, raio0: 0.382, mola: 44000, boca: 1.02,
     orig: { motor: 'yd25', cambio: 're5r05', caixa: 'tx15b', dianteiro: 'r180', traseiro: 'm226', relacao: 3.69, pneu: 'at30h', bloqT: 'bl1', embreagem: 'emb0' },
