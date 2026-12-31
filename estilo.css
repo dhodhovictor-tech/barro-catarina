@@ -214,3 +214,4 @@ body:not(.toque) #painel{flex-wrap:wrap;width:256px;gap:2px 10px;padding:6px 12p
 .cadeado{width:.85em;height:.85em;margin-right:5px;vertical-align:-.06em}.item.tranca>button b{opacity:.72}
 @media(max-height:480px){#abreNv:not([hidden]){margin-top:6px;padding:5px 10px;gap:2px 10px;min-height:0}#nivelD h3,#codCarreiras h3,#codigo>h3{margin-top:12px;font-size:17px}}
 #abreNv:not([hidden]){padding:6px 12px 8px;min-height:0}@media(max-height:760px){#menu .sub{display:none}}
+#codTela{margin:10px 0 0;font-size:14px;color:var(--fosco)}

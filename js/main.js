@@ -921,17 +921,19 @@ function painel() {
 function tamanho() { const w = innerWidth, h = innerHeight; render.setPixelRatio(nit.agora.escala); render.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 72 : 58 - 8 * lim((w / h - 1.8) / 0.4, 0, 1); cam.updateProjectionMatrix(); }
 addEventListener('resize', tamanho);
 
-// ---- tela cheia: só onde o navegador deixa; instalado na tela inicial já devia abrir cheio -------
-const instalado = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches, podeCheia = document.fullscreenEnabled && !instalado;
-// alguns Androids guardam o lugar da barra de cima mesmo com o jogo instalado: se sobra faixa na tela, o primeiro toque pede a tela cheia de verdade
-const sobraFaixa = () => instalado && Math.min(screen.width, screen.height) - Math.min(innerWidth, innerHeight) > 8;
+// ---- tela cheia: só onde o navegador deixa -------------------------------------------------------
+// instalado, o jogo abre com a barra do celular e pede a tela cheia no primeiro toque. Pedir pelo manifesto (display fullscreen) deixava em alguns Androids uma faixa preta no lugar da barra
+const modoTela = ['fullscreen', 'standalone'].find(m => matchMedia(`(display-mode: ${m})`).matches) || 'navegador', instalado = modoTela !== 'navegador', podeCheia = document.fullscreenEnabled && !instalado, telaDiz = { n: 0, erro: '' };
 async function cheia(on) {
-  if (!document.fullscreenEnabled || !podeCheia && on && !sobraFaixa() || on === !!document.fullscreenElement) return;
-  try { if (on) { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } else await document.exitFullscreen(); } catch {}
+  if (!document.fullscreenEnabled || on === !!document.fullscreenElement) return;
+  try { if (on) { telaDiz.n++; await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } else await document.exitFullscreen(); } catch (e) { telaDiz.erro = e.name; }
 }
 for (const b of document.querySelectorAll('[data-cheia]')) { b.hidden = !podeCheia; b.addEventListener('click', e => { e.stopPropagation(); semCheia = !!document.fullscreenElement; cheia(!semCheia); b.blur(); }); }
 document.addEventListener('fullscreenchange', () => { const on = !!document.fullscreenElement; document.querySelector('#extras [data-cheia]').textContent = on ? 'Sair da tela cheia' : 'Tela cheia'; tamanho(); });
 if (instalado) addEventListener('click', () => { if (ehToque) cheia(true); }, true);
+// medidas da tela, no fim de Meu progresso: ajudam a achar faixa sobrando em aparelho que não dá para testar aqui
+function tela() { $('codTela').textContent = `Tela ${screen.width}×${screen.height}, jogo ${innerWidth}×${innerHeight}, ${modoTela}, ${document.fullscreenElement ? 'cheia' : 'normal'}, ${telaDiz.n} ${telaDiz.n === 1 ? 'pedido' : 'pedidos'}${telaDiz.erro ? ', ' + telaDiz.erro : ''}`; }
+addEventListener('resize', tela); document.addEventListener('fullscreenchange', tela);
 
 // ---- levar o progresso para outro endereço ou aparelho ------------------------------------------
 {
@@ -945,7 +947,7 @@ if (instalado) addEventListener('click', () => { if (ehToque) cheia(true); }, tr
     $('codCarreiras').innerHTML = `<h3>Você está na carreira ${n}</h3><p>${o ? `Na carreira ${3 - n}: nível ${o.nivel}, ${real(o.din)} e ${carros(o.carros)}.` : 'Dá para começar uma segunda carreira do zero. Esta aqui fica guardada, inteira, e você troca quando quiser.'}</p><div class="linhas">${bt('troca', o ? `Ir para a carreira ${3 - n}` : 'Começar a segunda carreira', o ? 'Confirmar a troca' : 'Confirmar: começar do zero na outra')}</div>${c?.daqui ? `<h3>${c.virou ? 'O progresso que você deixou' : 'Cópia de antes do nível'}</h3><p>${c.virou ? 'O que estava em uso quando você voltou para a cópia' : 'O seu progresso como estava'} em ${data(c.em)}: ${real(c.din)} e ${carros(c.carros)}. Se usar, o de agora fica guardado no lugar dela, e dá para desfazer.</p><div class="linhas">${bt('volta', c.virou ? 'Voltar para ele' : 'Voltar para a cópia', 'Confirmar: trocar pelo que está guardado')}</div>` : ''}`;
   };
   $('codCarreiras').onclick = e => { const k = e.target.closest('button')?.dataset.sv; if (!k) return; if (certeza !== k) { certeza = k; carreiras(); $('codCarreiras').querySelector(`[data-sv=${k}]`).focus(); return; } if (k === 'troca' ? SV.troca(guarda) : SV.volta(guarda, new Date().toISOString().slice(0, 10))) location.reload(); else diz('Este aparelho não deixou guardar a cópia, então nada foi trocado.'); };
-  $('abreCod').onclick = () => { certeza = ''; carreiras(); abre(false); $('codigo').showModal(); }; $('codSai').onclick = () => $('codigo').close(); $('codLimpa').onclick = () => abre(true);
+  $('abreCod').onclick = () => { certeza = ''; carreiras(); abre(false); $('codigo').showModal(); tela(); }; $('codSai').onclick = () => $('codigo').close(); $('codLimpa').onclick = () => abre(true);
   $('codCopia').onclick = async () => { try { await navigator.clipboard.writeText(T.value); } catch { T.focus(); T.select(); if (!document.execCommand('copy')) { diz('Não deu para copiar sozinho. Segure o dedo no código e escolha Copiar.'); return; } } diz('Copiado. Agora abra o jogo no outro lugar, toque em "Meu progresso" e em "Colar outro".'); };
   $('codTraz').onclick = () => {
     let o; try { const t = T.value.replace(/\s/g, ''); if (!t.startsWith(MARCA)) throw 0; o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(MARCA.length)), c => c.charCodeAt(0)))); const v = Object.entries(o); if (!v.length || v.some(([k, x]) => !k.startsWith('barro.') || typeof x !== 'string')) throw 0; for (const [, x] of v) JSON.parse(x); }
