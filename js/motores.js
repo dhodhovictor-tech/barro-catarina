@@ -10,6 +10,10 @@
 // engr     [dentes, volume] distribuição por engrenagem: canta com o giro    helice [pás, volume]     adm     [Hz, volume] ronco de admissão no pé fundo
 // quad     carburador de quatro bocas: o quanto a admissão cresce quando as duas grandes abrem
 // bancos   de que lado do V explode cada cilindro, na ordem      lado    quanto se ouve o outro lado: pouco = mais borbulho
+// impar    V em que as explosões não saem a intervalos iguais: 0.25 no V10 de 90 graus (90° e 54° em vez de 72°)
+// turbina  motor a ar com turbina grande de lâminas: [lâminas que passam por volta do motor, uivo, vento]; o tom sobe e desce com o giro
+// corpo    [Hz, volume] peito do ronco: reforça a faixa que até alto-falante de celular mostra
+// aleta    quanto as aletas de alumínio, sem água em volta para calar, ficam tinindo depois de cada batida
 // turbo    [Hz, volume] do assobio               vol     volume geral
 import { abre, batida, TAXA_B } from './batidas.js';
 import { D as EXPLOSOES } from './explosoes.js';
@@ -81,6 +85,7 @@ export const RONCO = {
   om352: { inj: 'direta', voz: ['onibus', 0.86], bate: 1.25, bloco: 620, tubo: 40, abafa: 620, rouco: 0.28, manco: 0.15, valv: 0.24, engr: [27, 0.09], helice: [6, 0.22], adm: [110, 0.4], vol: 1.08 }, // o ronco do 1113 subindo a serra
   om352a: { inj: 'direta', voz: ['onibus', 1], bate: 1.0, bloco: 760, tubo: 52, abafa: 480, rouco: 0.16, manco: 0.08, valv: 0.24, engr: [27, 0.09], helice: [6, 0.22], adm: [115, 0.35], turbo: [1450, 1.4], vol: 1.08 },
   bf6l913: { inj: 'direta', voz: ['obra', 0.86], bate: 1.35, bloco: 860, tubo: 44, abafa: 860, rouco: 0.34, manco: 0.12, valv: 0.36, engr: [27, 0.09], helice: [11, 0.42], adm: [120, 0.35], turbo: [1700, 1.5], vol: 1.12 }, // Deutz a ar: sem água para abafar, martela seco com a ventoinha uivando
+  f10l413: { inj: 'direta', voz: ['seco', 0.8], bate: 1.32, bloco: 680, tubo: 39, abafa: 980, rouco: 0.42, manco: 0.13, valv: 0.36, engr: [31, 0.1], helice: [12, 0.46], adm: [104, 0.5], vol: 1.15, bancos: [0, 1, 0, 1, 0, 1, 0, 1, 0, 1], impar: 0.25, turbina: [28.5, 0.16, 0.24], corpo: [235, 0.95], aleta: 0.5 }, // V10 a ar aberto em 90 graus: um tiro longo e um curto, encorpado embaixo, metal tinindo no meio e a turbina da frente uivando por cima
   c7: { inj: 'rail', voz: ['obra', 1], bate: 0.95, bloco: 720, tubo: 36, abafa: 600, rouco: 0.2, manco: 0.05, valv: 0.2, engr: [33, 0.09], helice: [9, 0.18], adm: [110, 0.35], turbo: [1950, 2.0], vol: 1.1 },
   om366a: { inj: 'direta', voz: ['obra', 0.92], bate: 1.2, bloco: 700, tubo: 42, abafa: 700, rouco: 0.28, manco: 0.1, valv: 0.22, engr: [29, 0.1], helice: [8, 0.2], adm: [118, 0.35], turbo: [1600, 1.7], vol: 1.1 },
   t930: { inj: 'direta', voz: ['seco', 0.72], bate: 1.2, bloco: 640, tubo: 40, abafa: 900, rouco: 0.34, manco: 0.09, valv: 0.34, engr: [31, 0.1], helice: [13, 0.46], adm: [110, 0.45], vol: 1.14 }, // V12 a ar: seis tiros por volta e as duas ventoinhas uivando
@@ -173,7 +178,7 @@ export function volta(M, p, giro, carga, corte, taxa = 32000) {
     for (let i = -antes | 0; i < depois; i++) { const s = m + i * passo, q = s | 0, bate = 0.75 + (i < 0 ? 0 : p.bate * 0.55 * Math.exp(-i / taxa / 0.0045)); if (q < 0 || q + 1 >= x.length) continue; const e = Math.min(1, (i + antes) / emenda, (depois - i) / emenda); bat[anel(t + i | 0)] += a * bate * Math.sin(Math.PI / 2 * Math.max(0, e)) * (x[q] + (x[q + 1] - x[q]) * (s - q)); }
     const ds = taxa * 0.0042; for (let i = 0; i < ds * 3; i++) soco[anel((t | 0) + i)] += a * (i < ds ? Math.sin(Math.PI * i / ds) : -0.35 * Math.sin(Math.PI * (i - ds) / ds / 2)); };
   for (let c = 0; c < ciclos; c++) for (let k = 0; k < cil; k++) {
-    const t0 = (c + k / cil) * T + atraso[k], varia = 1 + (r() - 0.5) * (0.1 + 0.3 * parado * (p.inj ? 1 : 0.8)), a = jeito[k] * varia * queima;
+    const t0 = (c + (k + (k % 2) * (p.impar || 0)) / cil) * T + atraso[k], varia = 1 + (r() - 0.5) * (0.1 + 0.3 * parado * (p.inj ? 1 : 0.8)), a = jeito[k] * varia * queima;
     // escape abrindo: estouro rápido, sopro turbulento e o puxão de volta
     const sai = t0 + T * 0.19, tb = Math.max(0.0011 * taxa, Math.sqrt(T / 720 * (M.fab || p.turbo ? 62 : 44) * 0.0032 * taxa)), ta = tb * 0.16, L = p.bancos?.[k] ? esc2 : esc;
     for (let i = 0, N = tb * 6 | 0; i < N; i++) { const q = (1 - Math.exp(-i / ta)) * Math.exp(-i / tb) - 0.32 * Math.exp(-((i - tb * 3.1) ** 2) / (tb * tb)); L[anel((sai | 0) + i)] += a * q * (1 + p.rouco * 2.6 * (r() - 0.5)); }
@@ -191,11 +196,17 @@ export function volta(M, p, giro, carga, corte, taxa = 32000) {
   const [dentes, vE] = p.engr || [0, 0], [pas, vH] = p.helice, chia = new Float32Array(n); if (vH) for (let i = 0; i < n; i++) chia[i] = (r() - 0.5) * (1 + 0.6 * Math.sin(TAU * pas * 2 * i / T)); const H = vH ? filtra(filtra(chia, taxa, 'baixa', 900, 0.6), taxa, 'alta', 180) : chia;
   const eE = pico(E), eO = pico(aberto), eA = p.adm[1] ? pico(A) : 1, eH = vH ? pico(H) : 1, y = new Float32Array(n), sop = vH * 0.75 * frac ** 1.6, vA = p.adm[1] * carga * 0.42, vM = p.inj ? 0.3 : 0.42, cheio = (carga ? 1 : 0.62), op = p.aberto ? 0.34 : p.inj ? 0.22 : 0.12;
   for (let i = 0; i < n; i++) { const f = TAU * dentes * 2 * i / T; y[i] = Math.tanh((E[i] / eE * 0.62 * cheio + aberto[i] / eO * op * cheio) * 1.15) + A[i] / eA * vA + met[i] * vM + H[i] / eH * sop + vE * (p.inj ? 0.4 : 1) * (0.35 + 0.65 * frac) * (Math.sin(f) + 0.5 * Math.sin(2 * f + 1)) * (0.8 + 0.2 * Math.sin(TAU * i / T * cil)); }
+  if (p.turbina) { // uivo das lâminas com o ar que elas empurram. Voltas inteiras por ciclo, então emenda; a turbina balança um pouco porque gira por correia
+    const [lam, vU, vV] = p.turbina, ft = Math.round(lam * 2), Hz = ft * taxa / T, w = new Float32Array(n), ar = new Float32Array(n); for (let i = 0; i < n; i++) w[i] = r() - 0.5; const S1 = filtra(w, taxa, 'faixa', Math.min(Hz, 5200), 2.2), S2 = filtra(w, taxa, 'faixa', Math.min(520 + Hz * 0.35, 1600), 0.8), e1 = pico(S1), e2 = pico(S2), forca = 0.24 + 0.76 * frac ** 1.15;
+    for (let i = 0; i < n; i++) { const c = i / T, f = TAU * ft * c + 0.25 * Math.sin(TAU * 3 * c / ciclos) + 0.25 * Math.sin(TAU * c), pulsa = 0.82 + 0.18 * Math.sin(TAU * 2 * c + 0.7); ar[i] = forca * pulsa * (vU * (Math.sin(f) + 0.42 * Math.sin(2 * f + 0.6) + 0.16 * Math.sin(3 * f + 1.9)) + vU * 0.7 * S1[i] / e1 + vV * S2[i] / e2); y[i] += ar[i]; }
+  }
   if (p.inj) { // cada bloco puxa a sua faixa; com carga o metal continua até o corte, e só recua quando o pé sai
     const F = filtra(bat, taxa, 'faixa', bloco, 0.9), H = filtra(bat, taxa, 'alta', 1200), G = filtra(filtra(soco, taxa, 'baixa', 340, 0.8), taxa, 'alta', 70), brilho = carga ? 1.15 : 0.55 + 0.5 * parado, eG = pico(G), f = Math.min(1.4, p.bate);
     for (let i = 0; i < n; i++) bat[i] += F[i] * 0.9 + H[i] * (brilho - 1); const B = filtra(bat, taxa, 'baixa', 6200, 0.6), eB = pico(B), kM = (0.72 + 0.28 * f) * (carga ? 0.95 : 0.6 + 0.35 * parado);
     for (let i = 0; i < n; i++) y[i] = y[i] * (0.95 + 0.15 * parado) + B[i] / eB * kM + G[i] / eG * f * 0.24;
+    if (p.aleta) { const a1 = filtra(bat, taxa, 'faixa', 1750, 7), a2 = filtra(bat, taxa, 'faixa', 2850, 9), q1 = pico(a1), q2 = pico(a2), k = p.aleta * (carga ? 0.34 : 0.22 + 0.1 * parado); for (let i = 0; i < n; i++) y[i] += k * (a1[i] / q1 + 0.6 * a2[i] / q2); }
   }
+  if (p.corpo) { const c = filtra(y, taxa, 'faixa', p.corpo[0], 0.85), v = p.corpo[1] * (carga ? 1 : 0.7); for (let i = 0; i < n; i++) y[i] += c[i] * v; }
   const e = pico(filtra(y, taxa, 'alta', 120)), alvo = 0.2; for (let i = 0; i < n; i++) y[i] = Math.tanh(y[i] * alvo / e * 1.05) * 0.95;
   return { y, giro: real, ciclos };
 }

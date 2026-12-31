@@ -16,7 +16,7 @@ export class Garagem {
   constructor(guarda) {
     this.g = guarda; const s = guarda.le('oficina', null), d = s || {};
     this.d = { clube: d.clube && typeof d.clube === 'object' ? { moral: 0, sede: 0, caixa: 0, vai: [], passeio: null, foi: 0, feitos: 0, ...d.clube, gente: d.clube.gente || {} } : undefined, clubeL: d.clubeL, livre: !!s && d.livre !== false, din: Number.isFinite(d.din) ? d.din : INICIO, meus: d.meus, galpao: d.galpao, est: d.est || {}, n: d.n || 0, feitas: d.feitas || {}, m: { livre: d.m?.livre || {}, carreira: d.m?.carreira || {} }, tem: d.tem || {}, ajuda: d.ajuda || 0, quadro: d.quadro || null, serie: d.serie || 0, enc: d.enc || null, rest: d.rest || {}, obra: d.obra || {}, placa: d.placa || {}, ritmo: d.ritmo || {}, achado: d.achado || null, leilao: d.leilao ? { n: d.leilao.n || 0, volta: d.leilao.volta || 0 } : undefined, defeitos: d.defeitos || undefined, acervo: d.acervo ? 1 : undefined, perdidos: d.perdidos || {}, pedacos: d.pedacos || {}, favor: d.favor ? { n: d.favor.n || 0 } : undefined, ultimoEm: d.ultimoEm || 0, foto: d.foto ? { leva: !!d.foto.leva, vistos: d.foto.vistos || [], achou: !!d.foto.achou } : undefined, trouxe: d.trouxe || {}, achadoEm: d.achadoEm || 0, exped: d.exped || {}, selos: d.selos || {}, turma: d.turma || {}, melhor3: d.melhor3 || null, rival: d.rival || null, rivalEm: d.rivalEm || 0, rivalUlt: d.rivalUlt || '', defesa: d.defesa || null, defesaEm: d.defesaEm || 0, salvos: d.salvos || null, estrada: d.estrada || {}, gasto: d.gasto || {}, gastoP: d.gastoP || {}, serv: d.serv || {}, xp: Number.isFinite(d.xp) ? d.xp : undefined, ja: d.ja, cart: d.cart, pistas: d.pistas, fez: d.fez, mon: d.mon };
-    this.confereSalvos(); this.migra(!!s); this.veioDeAntes = comeca(this.d, !!s); if (this.veioDeAntes) this.salva(); // o nível chegou depois: a história de quem já jogava vira experiência
+    this.confereSalvos(); this.migra(!!s); this.v10(d); this.veioDeAntes = comeca(this.d, !!s); if (this.veioDeAntes) this.salva(); // o nível chegou depois: a história de quem já jogava vira experiência
     // reforço de caixa, uma vez só, para quem já vinha jogando (garagem nova começa com o INICIO de sempre)
     if (this.d.ajuda < AJUDAS.length) { if (s && (this.d.meus.length || this.d.n)) this.d.din += this.ganhou = AJUDAS.slice(this.d.ajuda).reduce((a, b) => a + b, 0); this.d.ajuda = AJUDAS.length; if (s) this.salva(); }
   }
@@ -32,6 +32,11 @@ export class Garagem {
       this.d.m[modo][j.id] = b;
     }
     this.d.din += volta; this.devolvido = volta; if (mudou) this.salva();
+  }
+  // o motor do Brucutu passou a ser o V10: quem já tinha ele com o motor feito ganha a troca, uma vez só. No mato e antes da etapa do motor continua o seis cilindros
+  v10(d) {
+    this.d.v10 = 1; if (d.v10) return; const r = this.d.rest.brucutu;
+    for (const modo of ['livre', 'carreira']) { const m = this.d.m[modo].brucutu; if (m?.motor === 'bf6l913' && (modo === 'livre' || !r || r.motor)) { m.motor = 'f10l413'; if (m.cambio === 'zfs636') m.cambio = 'zfs690'; } }
   }
   // saves antigos: primeiro ganham a lista de jipes, depois as peças compradas por jipe viram peças soltas
   migra(havia) {

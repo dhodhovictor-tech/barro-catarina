@@ -52,7 +52,9 @@ function brucutu(k, e) {
     k.caixa('preto', 0.26, 0.035, 0.34, hx - 0.06, 1.14, zn - 0.2, 0.01); k.tubo('preto', [hx - 0.1, 1.15, zn - 0.2], [hx - 0.1, 1.5, zn - 0.2], 0.014, 6); });
   painel(k, hx, cint - 0.12, zn - 0.2);
   // longarinas, motor visto por trás da roda e tanque
-  k.par(() => { k.caixa('preto', 0.08, 0.24, 6.1, 0.4, 1.32, -0.12, 0.008); k.caixa('preto', 0.05, 0.3, 0.2, 0.52, 1.2, -ez, 0.01); }); k.caixa('ferro', 0.6, 0.5, 0.95, 0, 1.45, 1.75, 0.04); for (let i = 0; i < 6; i++) k.par(() => { k.tubo('prata', [0.3, 1.6, 1.36 + i * 0.15], [0.46, 1.72, 1.36 + i * 0.15], 0.062, 12); }); // seis panelas a ar, cada uma com suas aletas
+  k.par(() => { k.caixa('preto', 0.08, 0.24, 6.1, 0.4, 1.32, -0.12, 0.008); k.caixa('preto', 0.05, 0.3, 0.2, 0.52, 1.2, -ez, 0.01); }); if (e.m.motor === 'f10l413') { // V10: bloco comprido e cinco panelas com aletas deitadas para cada lado, com o escape embaixo
+    k.caixa('ferro', 0.52, 0.46, 1.2, 0, 1.38, 1.7, 0.04); k.par(() => { for (let i = 0; i < 5; i++) { const z = 1.24 + i * 0.215, em = d => [0.2 + d * 0.707, 1.44 + d * 0.707, z]; k.tubo('prata', em(0), em(0.3), 0.07, 14); for (let a = 0; a < 7; a++) k.tubo('prata', em(0.05 + a * 0.034), em(0.062 + a * 0.034), 0.094, 14); k.tubo('grafite', em(0.29), em(0.35), 0.08, 14); k.tubo('ferro', em(0.27), [0.56, 1.5, z], 0.03, 8); } k.tubo('ferro', [0.56, 1.5, 1.16], [0.56, 1.5, 2.2], 0.045, 12); });
+  } else { k.caixa('ferro', 0.6, 0.5, 0.95, 0, 1.45, 1.75, 0.04); for (let i = 0; i < 6; i++) k.par(() => { k.tubo('prata', [0.3, 1.6, 1.36 + i * 0.15], [0.46, 1.72, 1.36 + i * 0.15], 0.062, 12); }); } // seis panelas a ar, cada uma com suas aletas
   tanque(k, -0.62, 0.42, 1.0, 1.42, 0.52, 1.04); k.caixa('preto', 0.44, 0.4, 0.56, -0.8, 1.22, 0.1, 0.02); k.tubo('ferro', [-0.62, 1.12, -0.5], [-0.62, 1.12, -0.9], 0.14, 18);
   const z0 = -3.24, z1 = 0.96, y0 = 1.68, hw = 1.2;
   if (feito('prancha')) {
