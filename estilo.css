@@ -215,3 +215,10 @@ body:not(.toque) #painel{flex-wrap:wrap;width:256px;gap:2px 10px;padding:6px 12p
 @media(max-height:480px){#abreNv:not([hidden]){margin-top:6px;padding:5px 10px;gap:2px 10px;min-height:0}#nivelD h3,#codCarreiras h3,#codigo>h3{margin-top:12px;font-size:17px}}
 #abreNv:not([hidden]){padding:6px 12px 8px;min-height:0}@media(max-height:760px){#menu .sub{display:none}}
 #codTela{margin:10px 0 0;font-size:14px;color:var(--fosco)}
+/* celular deitado: o menu inteiro cabe na tela, sem rolar. O título divide a linha com os botões do rodapé */
+@media(max-height:480px) and (orientation:landscape){
+  .menu #menu{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:space-between;gap:5px 8px;padding:calc(8px + var(--sa)) 20px calc(8px + var(--sb)) calc(20px + var(--sl))}.menu.of #menu,.menu.mp #menu,.menu.pou #menu{display:none}
+  #menu>*{grid-column:1/-1;max-width:calc(100% - 18px)}#menu h1{grid-area:1/1;max-width:none;align-self:center;font-size:clamp(18px,2.7vw,25px);white-space:nowrap}#menu:has(#extras [data-cheia]:not([hidden])) h1{font-size:18px;line-height:1;white-space:normal}#menu #extras{grid-area:1/2;max-width:none;margin:0 18px 0 0;gap:5px}#extras button{min-height:36px;font-size:13px;padding:2px 8px;white-space:nowrap}
+  #menu #modo,.menu #caixa,#menu #jipeAtual,#menu #portas,#menu #abreNv:not([hidden]){margin:0}#menu #modo button{min-height:36px}#menu #abreNv:not([hidden]){padding:3px 10px 6px;gap:1px 10px;line-height:1.25}
+  #jNome{font-size:18px;line-height:1.15}#jipeDesc{font-size:14px;line-height:1.2;margin:0}#portas{gap:5px}#portas button{min-height:40px;padding:6px 2px}#menu #portas button b{font-size:clamp(13px,2.05vw,19px)}
+}
