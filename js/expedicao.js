@@ -108,6 +108,10 @@ export function faz(x, tarefa) {
   else if (/junta|pist|biela/.test(q)) { if (!s.quebras.some(a => /junta|pist|biela/.test(a))) s.junta = g; }
   return true;
 }
+// conserto no meio do dia: só o que não deixa o carro seguir. Com o kit troca; sem ele remenda, demora mais e quebra de novo com facilidade
+const PARA = [/ponta de eixo/, /semieixo|homocin/, /marcha/, /direção/], MIN = { kit: 5, gamb: 9 };
+export const paraTudo = q => PARA.some(r => r.test(q));
+export function naTrilha(x, quebras) { const r = PARA.find(r => quebras.some(q => r.test(q))); if (!r) return null; const id = quebras.find(q => r.test(q)), k = kitDe(id), tem = (x.pecas[k.k] || 0) > 0; return { id, k: k.k, com: tem ? 'kit' : 'gamb', gamb: tem ? 0 : 1, nome: `${tem ? 'Trocar' : 'Remendar'} ${curto(id)}`, min: MIN[tem ? 'kit' : 'gamb'], h: 0, preco: 0, pode: true }; }
 export const impede = x => x.est?.quebras.some(q => /ponta de eixo/.test(q)) ? 'Com a roda arrancada ninguém sai daqui. Troque ou remende a ponta de eixo.' : '';
 // compra combustível em lotes de 10 litros; devolve quantos entraram
 export function abastece(x, l = 10) { const N = NOITE[x.onde], q = Math.min(l, N.max - x.comprou, x.cap - x.tanque, Math.floor(Math.max(0, x.caixa) / N.litro)); if (q < 1) return 0; x.caixa -= Math.round(q * N.litro); x.tanque += q; x.comprou += q; return q; }
