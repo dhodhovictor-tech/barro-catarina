@@ -3,7 +3,7 @@
 // Medidas de encaixe em centímetros. São aproximadas; os limites de pneu e as relações vêm das fichas técnicas.
 import { peca, PECAS, montagemOriginal } from './pecas.js';
 import { ANO } from './jipes.js';
-const curto = p => p.nome.split(',')[0];
+const curto = p => p.nome.split(',')[0], nf = v => String(v).replace('.', ',');
 const POL = 0.0254, CORTE = 28, SOBRA = 22; // quanto dá para encurtar um eixo e quanto ele pode passar da bitola
 
 export const carda = (j, m) => Math.round(j.entre * 100 - 25 - peca('motor', m.motor).c - peca('cambio', m.cambio).c - peca('caixa', m.caixa).c);
@@ -110,15 +110,17 @@ export function confere(j, m) {
   if (j.cam && m.rodas === 'ro2') nao(['rodas'], 'Ninguém faz roda de liga leve para esse cubo de caminhão.');
   if (j.cam && m.amortecedor === 'am3') nao(['amortecedor'], 'Coilover de competição é feito para carro de até umas 2,5 toneladas.');
   // pneu no para-lama
-  const r = pn.d * POL / 2, teto4 = (j.pneuCorte || j.pneuMax + 4) + 0.1, forte = [m.dianteiro, m.traseiro].every(id => peca('dianteiro', id).pn >= 38);
+  const r = pn.d * POL / 2, teto4 = (j.pneuCorte || j.pneuMax + 4) + 0.1, 
+    eixos = [['dianteiro', 'da frente'], ['traseiro', 'de trás']].map(([c, onde]) => { const q = peca(c, m[c]), hd = q.hd || q.pn; return { c, onde, q, hd, vai: m.semieixo === 'se1' ? hd : q.pn }; }), // até que pneu cada eixo aguenta, já contando o semieixo forjado
+    culpa = (l, pede) => `Pneu de ${nf(pn.d)}" aqui pede eixo para ${nf(pede)}" ou mais. ${l.map(e => `O ${e.onde}, ${e.q.nome}, é para ${nf(e.vai)}"${e.hd > e.vai && e.hd >= pede ? `, e para ${nf(e.hd)}" com semieixo de cromo-moly` : ''}`).join('. ')}.`, grosso = Math.max(40, pn.d - 0.6), curtos = eixos.filter(e => e.q.pn < 38 && e.vai < grosso);
   const monstro = j.monstro && pn.d > (j.gaiola ? j.pneuMax + 0.6 : teto4) && pn.d <= j.monstro + 0.1; // pneu de 44 a 46: obra grande, em poucos carros
   if (monstro) {
-    const fraco = c => { const q = peca(c, m[c]); return (m.semieixo === 'se1' && q.hd ? q.hd : q.pn) < 42; };
+    const pede = j.gaiola ? 42 : Math.min(42, pn.d), fracos = eixos.filter(e => e.vai < pede);
     if (!j.gaiola && peca('altura', m.altura).sobe < 6) nao(['pneu', 'altura'], `Pneu de ${Math.round(pn.d)}" pede lift de 6", além da lataria recortada.`);
-    else if (fraco('dianteiro') || fraco('traseiro')) nao(['pneu', 'dianteiro', 'traseiro', 'semieixo'], `Pneu de ${Math.round(pn.d)}" torce semieixo comum: precisa de Dana 70 na frente e atrás, ou Dana 60 com semieixo de cromo-moly.`);
+    else if (fracos.length) nao(['pneu', 'dianteiro', 'traseiro', 'semieixo'], culpa(fracos, pede));
     else ad('monstro', 'pneu', j.gaiola ? 'braços mais compridos, eixo alargado com semieixo de 40 estrias e batente novo para o pneu gigante' : 'lataria recortada em volta das quatro rodas, eixo alargado e batente novo', j.gaiola ? 14800 : 16500, j.gaiola ? 22 : 6);
   } else if (pn.d > j.pneuMax + 0.6 && pn.d <= teto4) { // jipe cortado
-    if (peca('altura', m.altura).sobe < 6 || !forte) nao(['pneu', 'altura', 'dianteiro', 'traseiro'], `Pneu de ${Math.round(pn.d)}" só em jipe cortado: precisa de lift de 6" e eixo de caminhonete, Toyota 9,5" ou Dana 60 na frente e atrás.`); else if (r > folga(j, m, 0.11)) nao(['pneu', 'altura'], 'Não cabe nem cortando a lataria.'); else ad('cortado:' + pn.id, 'pneu', 'jipe cortado: caixa de roda refeita na frente e atrás', 9500, -12);
+    if (peca('altura', m.altura).sobe < 6) nao(['pneu', 'altura'], `Pneu de ${nf(pn.d)}" só com a lataria cortada e lift de 6"${curtos.length ? ', e com eixo de caminhonete na frente e atrás' : ''}.`); else if (curtos.length) nao(['pneu', 'dianteiro', 'traseiro', 'semieixo'], culpa(curtos, grosso)); else if (r > folga(j, m, 0.11)) nao(['pneu', 'altura'], 'Não cabe nem cortando a lataria.'); else ad('cortado:' + pn.id, 'pneu', 'jipe cortado: caixa de roda refeita na frente e atrás', 9500, -12);
   } else if (pn.d > j.pneuMax + 0.6) nao(['pneu'], `Acima de ${j.pneuMax}" o pneu pega no chassi ao esterçar.${teto4 > j.pneuMax + 0.6 ? ` Cortando a lataria vai até ${Math.floor(Math.max(teto4, j.monstro || 0))}".` : ''}${j.gaiola || j.cam ? '' : ' Maior que isso, só em gaiola ou caminhão.'}`);
   else if (r > folga(j, m, 0.028)) { const a = PECAS.altura.find(q => r <= folga(j, { ...m, altura: q.id }, 0.028)); nao(['pneu', 'altura'], a ? `Pneu de ${Math.round(pn.d)}" raspa no para-lama: precisa de lift de ${a.sobe}" ou mais.` : 'Não cabe no para-lama nem com o maior lift.'); }
   else if (r > folga(j, m)) ad('corta:' + pn.id, 'pneu', 'cortar a borda do para-lama', 900);
